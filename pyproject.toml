@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phenoguard"
+version = "0.1.0"
+description = "Zero-dependency pre-execution security interceptor, spend-cap, and redacted audit logger for AI agents."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Rahul Kumar" }]
+keywords = ["ai-agents", "security", "guardrails", "llm", "safety"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+phenoguard-demo = "phenoguard.cli:run_demo"
+
+[tool.setuptools.packages.find]
+include = ["phenoguard*"]

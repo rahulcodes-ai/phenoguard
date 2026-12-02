@@ -1,0 +1,21 @@
+# Secrets & Environment
+.env
+.env.*
+*.pem
+*.key
+
+# Python & Virtual Env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Audit logs & OS files
+*.jsonl
+.DS_Store
+Thumbs.db
+# Packaging artifacts
+*.egg-info/
+build/
+dist/
