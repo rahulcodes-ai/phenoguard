@@ -3,7 +3,7 @@
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
 ![Dependencies](https://img.shields.io/badge/Dependencies-Zero-brightgreen)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
-![CI](https://github.com/<GitHub>/phenoguard/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/<rahulcodes-ai>/phenoguard/actions/workflows/ci.yml/badge.svg)
 
 **Zero-dependency pre-execution security interceptor, spend-cap, and redacted audit logger for AI agents.**
 
