@@ -3,7 +3,6 @@ from collections.abc import Callable
 from .budget import BudgetExceededError
 from .guard import PhenoGuard, SecurityViolationError
 
-
 GREEN = "\033[92m"
 RED = "\033[91m"
 YELLOW = "\033[93m"
