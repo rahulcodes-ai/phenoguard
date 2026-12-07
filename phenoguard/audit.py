@@ -1,8 +1,10 @@
-from datetime import datetime, timezone
+from __future__ import annotations
+
 import json
-from pathlib import Path
 import re
-from typing import Any, Dict, Optional
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
 
 
 class AuditLogger:
@@ -33,12 +35,12 @@ class AuditLogger:
         tool_name: str,
         action_input: str,
         decision: str,
-        rule: Optional[str] = None,
+        rule: str | None = None,
         reason: str = "",
         cost_usd: float = 0.0,
-        extra: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
-        entry: Dict[str, Any] = {
+        extra: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        entry: dict[str, Any] = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "tool": tool_name,
             "input": self.sanitize(action_input),
@@ -57,12 +59,12 @@ class AuditLogger:
 
 
 if __name__ == "__main__":
-    from budget import BudgetGuard
+    from phenoguard.budget import BudgetGuard
 
     budget = BudgetGuard(max_spend_usd=1.00, max_identical_repeats=2)
     logger = AuditLogger("demo_audit.jsonl")
 
-    print("=== PHENOGUARD BUDGET & AUDIT — LIVE CHECK ===")
+    print("=== PHENOGUARD BUDGET & AUDIT - LIVE CHECK ===")
     calls = [
         ("search_docs", "query=fastapi auth", 0.15),
         ("fetch_api", "url=/v1/users", 0.10),

@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  quality-and-test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -25,10 +25,16 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install package and test dependencies
+      - name: Install package and dev dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
-      - name: Run automated test suite
-        run: pytest -v
+      - name: Lint with Ruff
+        run: python -m ruff check phenoguard tests
+
+      - name: Strict Type Check with Mypy
+        run: python -m mypy --strict phenoguard
+
+      - name: Run Test Suite with Coverage Gate (95%+)
+        run: python -m pytest -v --cov=phenoguard --cov-report=term-missing --cov-fail-under=95

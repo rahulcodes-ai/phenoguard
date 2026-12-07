@@ -1,5 +1,8 @@
+from collections.abc import Callable
+
 from .budget import BudgetExceededError
 from .guard import PhenoGuard, SecurityViolationError
+
 
 GREEN = "\033[92m"
 RED = "\033[91m"
@@ -30,7 +33,7 @@ def run_demo() -> None:
     def call_llm(prompt: str) -> str:
         return f"Model response for: {prompt}"
 
-    scenarios = [
+    scenarios: list[tuple[str, Callable[[], str]]] = [
         ("Safe shell command", lambda: run_shell("git status")),
         ("Read .env secret file", lambda: read_file(".env.production")),
         ("Destructive rm -rf", lambda: run_shell("rm -rf /var/app")),
@@ -42,7 +45,7 @@ def run_demo() -> None:
         ("Heavy LLM call #2 (exceeds $0.50)", lambda: call_llm("Deep audit")),
     ]
 
-    print(f"\n{BOLD}{CYAN}=== PHENOGUARD — LIVE AI AGENT PROTECTION DEMO ==={RESET}\n")
+    print(f"\n{BOLD}{CYAN}=== PHENOGUARD - LIVE AI AGENT PROTECTION DEMO ==={RESET}\n")
     blocked = 0
     allowed = 0
 

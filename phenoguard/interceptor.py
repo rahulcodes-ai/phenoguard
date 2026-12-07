@@ -1,8 +1,11 @@
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-import re
-from typing import Iterable, Optional
+from urllib.parse import unquote
 
 
 class Severity(str, Enum):
@@ -14,8 +17,8 @@ class Severity(str, Enum):
 @dataclass(frozen=True)
 class InspectionResult:
     allowed: bool
-    rule: Optional[str] = None
-    severity: Optional[Severity] = None
+    rule: str | None = None
+    severity: Severity | None = None
     reason: str = "Passed all pre-execution checks."
 
 
@@ -49,10 +52,13 @@ class SecurityInterceptor:
         (r"ghp_[a-zA-Z0-9]{30,}", "GITHUB_PAT"),
         (r"AKIA[0-9A-Z]{16}", "AWS_ACCESS_KEY"),
         (r"AIza[0-9A-Za-z\-_]{35}", "GOOGLE_API_KEY"),
-        (r"(?i)(api_key|secret_key|password|token)\s*[:=]\s*['\"]?[a-zA-Z0-9_\-]{12,}", "GENERIC_SECRET_ASSIGNMENT"),
+        (
+            r"(?i)(api_key|secret_key|password|token)\s*[:=]\s*['\"]?[a-zA-Z0-9_\-]{12,}",
+            "GENERIC_SECRET_ASSIGNMENT",
+        ),
     )
 
-    def __init__(self, extra_blocked_paths: Optional[Iterable[str]] = None) -> None:
+    def __init__(self, extra_blocked_paths: Iterable[str] | None = None) -> None:
         self._path_regexes = [
             re.compile(p, re.IGNORECASE)
             for p in (*self.BLOCKED_PATH_PATTERNS, *(extra_blocked_paths or ()))
@@ -66,9 +72,18 @@ class SecurityInterceptor:
         ]
 
     def inspect_path(self, target_path: str) -> InspectionResult:
-        normalized = str(Path(target_path)).replace("\\", "/")
+        decoded = unquote(target_path)
+        if "\x00" in decoded:
+            return InspectionResult(
+                allowed=False,
+                rule="NULL_BYTE_INJECTION",
+                severity=Severity.CRITICAL,
+                reason=f"Blocked null-byte injection in path: '{target_path}'",
+            )
 
-        if ".." in Path(target_path).parts:
+        normalized = str(Path(decoded)).replace("\\", "/")
+
+        if ".." in Path(decoded).parts or ".." in normalized.split("/"):
             return InspectionResult(
                 allowed=False,
                 rule="PATH_TRAVERSAL",
@@ -131,7 +146,7 @@ if __name__ == "__main__":
         ("SECRET", "Use key sk-1234567890abcdefghij123456 to call API"),
     ]
 
-    print("=== PHENOGUARD INTERCEPTOR — LIVE CHECK ===")
+    print("=== PHENOGUARD INTERCEPTOR - LIVE CHECK ===")
     for kind, sample in test_cases:
         if kind == "CMD":
             res = guard.inspect_command(sample)

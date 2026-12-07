@@ -1,5 +1,8 @@
+from __future__ import annotations
+
+from collections.abc import Iterable
 from functools import wraps
-from typing import Any, Callable, Iterable, Optional, TypeVar
+from typing import Any, Callable, TypeVar
 
 from .audit import AuditLogger
 from .budget import BudgetExceededError, BudgetGuard
@@ -30,7 +33,7 @@ class PhenoGuard:
         max_total_calls: int = 50,
         max_identical_repeats: int = 3,
         log_file: str = "phenoguard_audit.jsonl",
-        extra_blocked_paths: Optional[Iterable[str]] = None,
+        extra_blocked_paths: Iterable[str] | None = None,
     ) -> None:
         self.interceptor = SecurityInterceptor(extra_blocked_paths=extra_blocked_paths)
         self.budget = BudgetGuard(

@@ -10,11 +10,16 @@ venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # Audit logs & OS files
 *.jsonl
 .DS_Store
 Thumbs.db
+
 # Packaging artifacts
 *.egg-info/
 build/
